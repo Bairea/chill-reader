@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { DisplayMode } from '../models/types';
 
 export class ConfigurationService {
     public getCharsPerLine(): number {
@@ -7,6 +8,10 @@ export class ConfigurationService {
 
     public getLinesPerPage(): number {
         return vscode.workspace.getConfiguration('chill-reader').get('linesPerPage', 1);
+    }
+
+    public getDisplayMode(): DisplayMode {
+        return vscode.workspace.getConfiguration('chill-reader').get<DisplayMode>('displayMode', 'overlay');
     }
 
     public getOpacity(): number {

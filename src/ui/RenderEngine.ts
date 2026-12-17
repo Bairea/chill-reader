@@ -4,6 +4,7 @@ import { ConfigurationService } from '../services/ConfigurationService';
 
 export interface RenderResult {
     decorations: vscode.DecorationOptions[];
+    hideDecorations: vscode.DecorationOptions[];
     consumedLength: number;
     lineTexts: Map<number, string>;
 }
@@ -24,9 +25,11 @@ export class RenderEngine {
     ): RenderResult {
         const linesPerPage = this.configService.getLinesPerPage();
         const charsPerLine = this.configService.getCharsPerLine();
+        const displayMode = this.configService.getDisplayMode();
         const wrappedLines = TextUtils.wrapText(text, charsPerLine); 
         
         const decorations: vscode.DecorationOptions[] = [];
+        const hideDecorations: vscode.DecorationOptions[] = [];
         const lineTexts = new Map<number, string>();
         let consumedLength = 0;
 
@@ -35,7 +38,7 @@ export class RenderEngine {
             startLine = anchorLine;
         } else {
             const visibleRanges = editor.visibleRanges;
-            if (visibleRanges.length === 0) return { decorations: [], consumedLength: 0, lineTexts };
+            if (visibleRanges.length === 0) return { decorations: [], hideDecorations: [], consumedLength: 0, lineTexts };
             startLine = visibleRanges[0].start.line;
         }
         
@@ -48,8 +51,6 @@ export class RenderEngine {
 
             consumedLength += lineInfo.length;
             const line = editor.document.lineAt(lineIndex);
-            const range = new vscode.Range(lineIndex, line.range.end.character, lineIndex, line.range.end.character);
-            
             let contentText = ` // ${lineInfo.text}`; 
             
             // 只有在最后一行才显示页码
@@ -58,6 +59,19 @@ export class RenderEngine {
             }
 
             lineTexts.set(lineIndex, lineInfo.text);
+
+            let range: vscode.Range;
+            if (displayMode === 'overlay') {
+                range = new vscode.Range(lineIndex, 0, lineIndex, 0);
+                if (!line.isEmptyOrWhitespace) {
+                    hideDecorations.push({
+                        range: new vscode.Range(lineIndex, 0, lineIndex, line.range.end.character)
+                    });
+                }
+            } else {
+                range = new vscode.Range(lineIndex, line.range.end.character, lineIndex, line.range.end.character);
+            }
+
             decorations.push({
                 range: range,
                 renderOptions: {
@@ -68,6 +82,6 @@ export class RenderEngine {
             });
         }
 
-        return { decorations, consumedLength, lineTexts };
+        return { decorations, hideDecorations, consumedLength, lineTexts };
     }
 }

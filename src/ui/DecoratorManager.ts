@@ -3,6 +3,7 @@ import { ConfigurationService } from '../services/ConfigurationService';
 
 export class DecoratorManager {
     private decorationType: vscode.TextEditorDecorationType | undefined;
+    private hideDecorationType: vscode.TextEditorDecorationType | undefined;
     private configService: ConfigurationService;
 
     constructor() {
@@ -21,6 +22,17 @@ export class DecoratorManager {
             this.decorationType.dispose();
         }
         this.createDecorationType();
+    }
+
+    public getHideDecorationType(): vscode.TextEditorDecorationType {
+        if (!this.hideDecorationType) {
+            this.hideDecorationType = vscode.window.createTextEditorDecorationType({
+                color: 'transparent',
+                textDecoration: 'none; opacity: 0',
+                rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed
+            });
+        }
+        return this.hideDecorationType;
     }
 
     private createDecorationType() {
@@ -43,6 +55,10 @@ export class DecoratorManager {
         if (this.decorationType) {
             this.decorationType.dispose();
             this.decorationType = undefined;
+        }
+        if (this.hideDecorationType) {
+            this.hideDecorationType.dispose();
+            this.hideDecorationType = undefined;
         }
     }
 }

@@ -6,6 +6,8 @@ export interface Book {
   content?: string;  // 缓存的全文内容（对于小文件）
 }
 
+export type DisplayMode = 'append' | 'overlay';
+
 export interface ReaderState {
   bookId: string;
   currentPosition: number; // 字符偏移量或章节索引

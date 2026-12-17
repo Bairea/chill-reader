@@ -65,6 +65,19 @@
           "default": 1,
           "description": "Number of lines to display at once in the editor."
         },
+        "chill-reader.displayMode": {
+          "type": "string",
+          "enum": [
+            "append",
+            "overlay"
+          ],
+          "default": "overlay",
+          "enumDescriptions": [
+            "Append novel text after the existing code at the end of each line.",
+            "Hide the source text of covered lines and render novel text from the start of the line."
+          ],
+          "description": "How novel text is displayed in the editor."
+        },
         "chill-reader.opacity": {
           "type": "number",
           "default": 0.5,

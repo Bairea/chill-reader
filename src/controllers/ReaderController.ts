@@ -305,6 +305,7 @@ export class ReaderController {
         this.currentParams.pageConsumedLength = result.consumedLength;
 
         editor.setDecorations(this.decoratorManager.getDecorationType(), result.decorations);
+        editor.setDecorations(this.decoratorManager.getHideDecorationType(), result.hideDecorations);
     }
     
     public getNovelTextForLine(line: number): string | undefined {
